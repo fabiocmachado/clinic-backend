@@ -5,10 +5,13 @@ import userRoutes from "./routes/userRoutes";
 import patientRouter from "./routes/patientRoutes";
 import appointmentsRouter from "./routes/appointmentRoutes";
 import proceduresRouter from "./routes/procedureRoutes";
-import { authenticateJWT } from "./middleware/authMiddleware";
+import { authenticateJWT, getJwtSecret } from "./middleware/authMiddleware";
 import authRoutes from "./routes/authRoutes";
 
 dotenv.config();
+
+// Fail at startup instead of running without a signing key.
+getJwtSecret();
 
 const app = express();
 const PORT = process.env.PORT;
@@ -26,7 +29,7 @@ app.get("/", (req, res) => {
 
 app.use("/auth", authRoutes);
 
-app.use("/users", userRoutes);
+app.use("/users", authenticateJWT, userRoutes);
 app.use("/patients", authenticateJWT, patientRouter);
 app.use("/appointments", authenticateJWT, appointmentsRouter);
 app.use("/procedures", authenticateJWT, proceduresRouter);
